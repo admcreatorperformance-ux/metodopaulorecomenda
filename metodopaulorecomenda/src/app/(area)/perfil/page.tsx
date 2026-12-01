@@ -43,6 +43,9 @@ export default async function PerfilPage({ searchParams }: { searchParams: Flash
             <span className="field-help">Escreva como quer que apareça no certificado.</span>
           </div>
           <button className="btn-save" type="submit">Salvar</button>
+          <p className="meta" style={{ marginTop: 18 }}>
+            <a className="admin-link" href="/definir-senha">Trocar minha senha</a>
+          </p>
         </form>
         <div className="admin-card">
           <h2>Sua jornada</h2>

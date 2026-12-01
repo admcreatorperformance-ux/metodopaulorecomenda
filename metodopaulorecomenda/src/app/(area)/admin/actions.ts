@@ -187,7 +187,9 @@ export async function addMember(fd: FormData) {
   const email = str(fd, "email").toLowerCase();
   const fullName = str(fd, "full_name");
   const expires = str(fd, "expires_at");
+  const password = String(fd.get("password") ?? "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) back(path, "erro", "Digite um e-mail válido.");
+  if (password && password.length < 8) back(path, "erro", "A senha inicial precisa ter pelo menos 8 caracteres.");
   const expiresAt = expires ? fromLocalBR(`${expires}T23:59`) : null;
 
   if (!supabase) {
@@ -207,10 +209,17 @@ export async function addMember(fd: FormData) {
     const { data, error } = await service!.auth.admin.createUser({
       email,
       email_confirm: true,
+      ...(password ? { password } : {}),
       user_metadata: fullName ? { full_name: fullName } : {},
     });
     if (error || !data.user) back(path, "erro", `Não deu para criar o usuário: ${error?.message ?? "erro desconhecido"}`);
     userId = data.user!.id;
+  } else if (password) {
+    // Já existe: só define a senha nova.
+    const service = createServiceClient();
+    if (!service) back(path, "erro", "Para definir senha, falta a variável SUPABASE_SECRET_KEY na Vercel.");
+    const { error } = await service!.auth.admin.updateUserById(userId, { password });
+    if (error) back(path, "erro", `Não deu para definir a senha: ${error.message}`);
   }
 
   // 2) Nome no perfil (opcional) e matrícula ativa.
@@ -220,7 +229,7 @@ export async function addMember(fd: FormData) {
     .upsert({ user_id: userId, product: PRODUCT, status: "active", source: "manual", expires_at: expiresAt }, { onConflict: "user_id,product" });
   if (error) back(path, "erro", friendly(error.message));
   refresh();
-  back(path, "ok", `Acesso liberado para ${email}. Ele entra com o código no e-mail.`);
+  back(path, "ok", password ? `Acesso liberado para ${email} com a senha definida. Passe a senha para a pessoa; ela pode trocar no perfil.` : `Acesso liberado para ${email}. Para entrar, ela cria a senha em "Primeiro acesso" na tela de login.`);
 }
 
 export async function setEnrollment(fd: FormData) {
