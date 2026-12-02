@@ -1,164 +1,180 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { signOut } from "@/app/actions";
-import { Brand } from "./brand";
-import {
-  AwardIcon, BellIcon, CloseIcon, FilmIcon, GridIcon, HistoryIcon, HomeIcon, LiveIcon, LogoutIcon, MenuIcon, SearchIcon,
-  SettingsIcon, UserIcon, UsersIcon,
-} from "./icons";
-import { ProgressBar } from "./progress-bar";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Award, Bell, History, House, LayoutGrid, LogIn, Radio, Search, Settings, SquarePlay, User, Users } from "@/components/p/icons";
+import { LogoutDialog } from "./p/logout";
+import { useDoneSteps } from "./p/onboarding";
+import { Logo } from "./p/ui";
 
-type Item = { href: string; label: string; icon: React.ReactNode; external?: boolean; badge?: string };
+type NavItem = { href: string; label: string; icon: React.ReactNode; match: (p: string) => boolean; extra?: React.ReactNode };
 
-function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
-  if (href === "/modulos") return pathname.startsWith("/modulos") || pathname.startsWith("/aula/");
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
+const starts = (p: string, ...bases: string[]) => bases.some((b) => p === b || p.startsWith(`${b}/`));
 
 export interface ShellProps {
   name: string;
   initials: string;
   avatarUrl: string | null;
   liveNow: boolean;
+  /** Data curta da próxima live ("04/12"), mostrada quando não há live acontecendo. */
+  nextLiveLabel: string | null;
   demo: boolean;
   isAdmin: boolean;
-  communityUrl: string | null;
-  coursePercent: number;
+  /** Card lateral: onboarding no primeiro acesso, progresso do método depois. */
+  card: { title: string; percent: number; cta: { label: string; href: string; external?: boolean } | null };
+  /** No primeiro acesso, o percentual do card vem dos passos (alguns marcados no navegador). */
+  onboarding: { userId: string; steps: string[]; serverDone: string[] } | null;
   children: React.ReactNode;
 }
 
-export function AppShell({ name, initials, avatarUrl, liveNow, demo, isAdmin, communityUrl, coursePercent, children }: ShellProps) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
+export function AppShell({ name, initials, avatarUrl, liveNow, nextLiveLabel, demo, isAdmin, card, onboarding, children }: ShellProps) {
+  const pathname = usePathname() ?? "/";
+  const [sair, setSair] = useState(false);
+  const done = useDoneSteps(onboarding?.userId ?? "-", onboarding?.serverDone ?? []);
+  const percent = onboarding ? Math.round((onboarding.steps.filter((s) => done.has(s)).length / Math.max(1, onboarding.steps.length)) * 100) : card.percent;
 
-  // Fecha o menu do celular ao trocar de página.
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- reação à navegação
-  useEffect(() => setOpen(false), [pathname]);
+  const liveExtra = liveNow ? <span className="p-selo-vivo">AO VIVO</span> : nextLiveLabel ? <span className="p-selo-data">{nextLiveLabel}</span> : null;
 
-  const groups: { title: string; items: Item[] }[] = [
+  const groups: { title: string; items: NavItem[] }[] = [
     {
       title: "Estudar",
       items: [
-        { href: "/", label: "Início", icon: <HomeIcon /> },
-        { href: "/modulos", label: "Módulos", icon: <GridIcon /> },
-        { href: "/historico", label: "Histórico", icon: <HistoryIcon /> },
-        { href: "/certificado", label: "Certificado", icon: <AwardIcon /> },
+        { href: "/", label: "Início", icon: <House />, match: (p) => p === "/" },
+        { href: "/modulos", label: "Módulos", icon: <LayoutGrid />, match: (p) => starts(p, "/modulos", "/aula") },
+        { href: "/historico", label: "Histórico", icon: <History />, match: (p) => starts(p, "/historico") },
+        { href: "/certificado", label: "Certificado", icon: <Award />, match: (p) => starts(p, "/certificado") },
       ],
     },
     {
       title: "Ao vivo",
       items: [
-        { href: "/ao-vivo", label: "Lives", icon: <LiveIcon />, badge: liveNow ? "AO VIVO" : undefined },
-        { href: "/gravacoes", label: "Gravações", icon: <FilmIcon /> },
-        communityUrl
-          ? { href: communityUrl, label: "Comunidade", icon: <UsersIcon />, external: true }
-          : { href: "/#comunidade", label: "Comunidade", icon: <UsersIcon /> },
+        { href: "/ao-vivo", label: "Lives", icon: <Radio />, match: (p) => starts(p, "/ao-vivo"), extra: liveExtra },
+        { href: "/gravacoes", label: "Gravações", icon: <SquarePlay />, match: (p) => starts(p, "/gravacoes") },
+        { href: "/comunidade", label: "Comunidade", icon: <Users />, match: (p) => starts(p, "/comunidade") },
       ],
     },
     {
       title: "Conta",
       items: [
-        { href: "/perfil", label: "Meu perfil", icon: <UserIcon /> },
-        ...(isAdmin ? [{ href: "/admin", label: "Painel admin", icon: <SettingsIcon /> }] : []),
+        { href: "/perfil", label: "Meu perfil", icon: <User />, match: (p) => starts(p, "/perfil") },
+        ...(isAdmin ? [{ href: "/admin", label: "Painel admin", icon: <Settings />, match: (p: string) => starts(p, "/admin") }] : []),
       ],
     },
   ];
 
-  const logout = async () => {
-    await signOut();
-    router.replace("/login");
-    router.refresh();
-  };
+  const tabs = [
+    { href: "/", label: "Início", icon: <House />, match: (p: string) => p === "/" },
+    { href: "/modulos", label: "Módulos", icon: <LayoutGrid />, match: (p: string) => starts(p, "/modulos", "/aula") },
+    { href: "/ao-vivo", label: "Ao vivo", icon: <Radio />, match: (p: string) => starts(p, "/ao-vivo", "/gravacoes"), selo: liveNow ? "AO VIVO" : nextLiveLabel },
+    { href: "/comunidade", label: "Comunidade", icon: <Users />, match: (p: string) => starts(p, "/comunidade") },
+    { href: "/perfil", label: "Perfil", icon: <User />, match: (p: string) => starts(p, "/perfil", "/historico", "/certificado", "/admin") },
+  ];
+
+  const avatar = (
+    <Link href="/perfil" className="p-avatar" aria-label={`Meu perfil: ${name}`}>
+      {avatarUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={avatarUrl} alt="" />
+      ) : (
+        <span>{initials}</span>
+      )}
+    </Link>
+  );
+  const notif = (
+    <Link href="/ao-vivo" className="p-notif" aria-label={liveNow ? "Notificações: tem live agora" : "Notificações"}>
+      <Bell />
+      {liveNow && <span className="p-notif__dot" />}
+    </Link>
+  );
 
   return (
-    <div className={`shell${open ? " shell--open" : ""}`}>
-      <aside className="sidebar" aria-label="Navegação da área de membros">
-        <div className="sidebar__top">
-          <Brand />
-          <Link href="/" className="sidebar__mark" aria-label="Método Paulo Recomenda, início">PR</Link>
-          <button type="button" className="sidebar__close" onClick={() => setOpen(false)} aria-label="Fechar menu">
-            <CloseIcon />
-          </button>
+    <div className="p-app modo-claro">
+      {/* Celular: header preto */}
+      <header className="p-header modo-escuro">
+        <Link href="/" aria-label="Início">
+          <Logo />
+        </Link>
+        <div className="p-acoes">
+          {notif}
+          {avatar}
         </div>
-        <nav className="sidebar__nav">
-          {groups.map((g) => (
-            <div key={g.title} className="sidebar__group">
-              <p className="sidebar__label">{g.title}</p>
-              {g.items.map((it) =>
-                it.external ? (
-                  <a key={it.label} href={it.href} target="_blank" rel="noopener noreferrer" className="sidebar__link" title={it.label}>
-                    {it.icon}
-                    <span>{it.label}</span>
-                  </a>
-                ) : (
-                  <Link key={it.label} href={it.href} className="sidebar__link" title={it.label} aria-current={isActive(pathname, it.href) ? "page" : undefined}>
-                    {it.icon}
-                    <span>{it.label}</span>
-                    {it.badge && <em className="sidebar__badge">{it.badge}</em>}
-                  </Link>
-                ),
-              )}
-            </div>
-          ))}
-        </nav>
-        <div className="sidebar__card">
-          <p className="sidebar__card-title">Seu progresso no método</p>
-          <div className="sidebar__card-row">
-            <ProgressBar percent={coursePercent} label="Progresso no curso" />
-            <b>{coursePercent}%</b>
-          </div>
-          <Link href={coursePercent === 100 ? "/certificado" : "/"} className="sidebar__cta">
-            {coursePercent === 100 ? "Ver meu certificado" : "Continuar de onde parei"}
-          </Link>
-        </div>
-        {!demo && (
-          <button type="button" className="sidebar__link sidebar__logout" onClick={logout} title="Sair">
-            <LogoutIcon />
-            <span>Sair</span>
-          </button>
-        )}
-      </aside>
-      <button type="button" className="shell__overlay" aria-label="Fechar menu" tabIndex={-1} onClick={() => setOpen(false)} />
+      </header>
 
-      <div className="shell__main">
-        <header className="topbar">
-          <button type="button" className="icon-btn topbar__menu" onClick={() => setOpen(true)} aria-label="Abrir menu" aria-expanded={open}>
-            <MenuIcon />
-          </button>
-          <div className="topbar__brand">
-            <Brand />
-          </div>
-          <Link href="/" className="sidebar__mark topbar__mark" aria-label="Método Paulo Recomenda, início">PR</Link>
-          <form action="/busca" className="search topbar__search" role="search">
-            <SearchIcon />
-            <label htmlFor="busca-topo" className="sr-only">Buscar aulas</label>
-            <input id="busca-topo" name="q" type="search" placeholder="Buscar aulas, módulos e materiais" autoComplete="off" />
-          </form>
-          <div className="topbar__tools">
-            <Link href="/busca" className="icon-btn topbar__search-btn" aria-label="Buscar aulas">
-              <SearchIcon />
-            </Link>
-            <Link href="/ao-vivo" className="icon-btn" aria-label={liveNow ? "Notificações: tem live agora" : "Notificações"}>
-              <BellIcon />
-              {liveNow && <span className="icon-btn__dot" />}
-            </Link>
-            <Link href="/perfil" className="avatar-ring" aria-label={`Meu perfil: ${name}`}>
-              {avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatarUrl} alt="" />
+      <div className="p-shell">
+        <aside className="p-sidebar modo-escuro" aria-label="Navegação da área de membros">
+          <Link href="/" aria-label="Início">
+            <Logo />
+          </Link>
+          {groups.map((g) => (
+            <nav key={g.title} aria-label={g.title} style={{ display: "contents" }}>
+              <p className="p-nav-group">{g.title}</p>
+              {g.items.map((it) => (
+                <Link key={it.href} href={it.href} className="p-nav" aria-current={it.match(pathname) ? "page" : undefined}>
+                  {it.icon}
+                  <span className="p-nav__label">{it.label}</span>
+                  {it.extra}
+                </Link>
+              ))}
+            </nav>
+          ))}
+          <div className="p-sidebar__espaco" />
+          <div className="p-progresso">
+            <p className="p-progresso__titulo">{card.title}</p>
+            <div className="p-progresso__barra">
+              <div className="p-progresso__trilho" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={card.title}>
+                <i style={{ width: `${percent}%` }} />
+              </div>
+              <span className="p-progresso__pct">{percent}%</span>
+            </div>
+            {card.cta &&
+              (card.cta.external ? (
+                <a className="p-progresso__btn" href={card.cta.href} target="_blank" rel="noopener noreferrer">
+                  {card.cta.label}
+                </a>
               ) : (
-                <span>{initials}</span>
-              )}
-            </Link>
+                <Link className="p-progresso__btn" href={card.cta.href}>
+                  {card.cta.label}
+                </Link>
+              ))}
           </div>
-        </header>
-        {children}
+          <div className="p-sidebar__respiro" />
+          {!demo && (
+            <button type="button" className="p-nav p-nav--sair" onClick={() => setSair(true)}>
+              <LogIn />
+              <span className="p-nav__label">Sair</span>
+            </button>
+          )}
+        </aside>
+
+        <div className="p-main">
+          <div className="p-topbar">
+            <form action="/busca" className="p-busca" role="search">
+              <Search />
+              <label htmlFor="busca-topo" className="sr-only">Buscar aulas</label>
+              <input id="busca-topo" name="q" type="search" placeholder="Buscar aulas, módulos e materiais" autoComplete="off" />
+            </form>
+            <div className="p-acoes">
+              {notif}
+              {avatar}
+            </div>
+          </div>
+          {children}
+        </div>
       </div>
+
+      {/* Celular: barra inferior */}
+      <nav className="p-tabbar" aria-label="Navegação principal">
+        {tabs.map((t) => (
+          <Link key={t.href} href={t.href} className="p-tab" aria-current={t.match(pathname) ? "page" : undefined}>
+            <span className="p-tab__icone">{t.icon}</span>
+            {t.label}
+            {t.selo && <span className={`p-tab__selo${liveNow ? " p-tab__selo--vivo" : ""}`}>{t.selo}</span>}
+          </Link>
+        ))}
+      </nav>
+
+      <LogoutDialog open={sair} onClose={() => setSair(false)} />
     </div>
   );
 }

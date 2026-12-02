@@ -22,9 +22,9 @@ export function AdminTabs() {
   const active = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href) || (href === "/admin/modulos" && pathname.startsWith("/admin/aulas"));
   return (
-    <nav ref={nav} className="admin-tabs" aria-label="Painel admin">
+    <nav ref={nav} className="p-abas" aria-label="Painel admin">
       {TABS.map((t) => (
-        <Link key={t.href} href={t.href} aria-current={active(t.href) ? "page" : undefined}>
+        <Link key={t.href} href={t.href} className="p-aba" aria-current={active(t.href) ? "page" : undefined}>
           {t.label}
         </Link>
       ))}

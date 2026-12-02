@@ -124,11 +124,21 @@ export async function adminWebhookEvents(limit = 15): Promise<WebhookEvent[]> {
   }));
 }
 
-export async function adminCommunityUrl(): Promise<string> {
+export const SETTING_KEYS = ["community_url", "welcome_video_url", "support_url"] as const;
+export type SettingKey = (typeof SETTING_KEYS)[number];
+
+export async function adminSettings(): Promise<Record<SettingKey, string>> {
   const { supabase } = await requireAdmin();
-  if (!supabase) return demoStore.communityUrl ?? "";
-  const { data } = await supabase.from("site_settings").select("value").eq("key", "community_url").maybeSingle();
-  return data?.value ?? "";
+  if (!supabase) {
+    return { community_url: demoStore.communityUrl ?? "", welcome_video_url: demoStore.welcomeVideoUrl ?? "", support_url: demoStore.supportUrl ?? "" };
+  }
+  const { data } = await supabase.from("site_settings").select("key, value").in("key", [...SETTING_KEYS]);
+  const map = new Map((data ?? []).map((r) => [r.key as string, r.value as string]));
+  return { community_url: map.get("community_url") ?? "", welcome_video_url: map.get("welcome_video_url") ?? "", support_url: map.get("support_url") ?? "" };
+}
+
+export async function adminCommunityUrl(): Promise<string> {
+  return (await adminSettings()).community_url;
 }
 
 /** "2026-11-30T20:00" no horário de Brasília → ISO. */

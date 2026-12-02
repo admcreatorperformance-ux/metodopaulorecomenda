@@ -113,6 +113,8 @@ export const demoStore = {
     { userId: "u4", email: "aluno2@exemplo.com", fullName: "Aluno Exemplo", role: "aluno", enrollmentStatus: "refunded", expiresAt: null, lastSeenAt: minutesAgo(9000), createdAt: minutesAgo(30000) },
   ] as AdminMember[],
   communityUrl: null as string | null,
+  welcomeVideoUrl: null as string | null,
+  supportUrl: null as string | null,
   viewerName: "Você Convidado",
   materials: [
     { id: "mat1", lessonId: "m2-a3", title: "Planilha de testes de produto", kind: "link", url: "https://docs.google.com/spreadsheets/", storagePath: null, position: 1 },
@@ -129,8 +131,9 @@ export const demoStore = {
 export function getDemoData(): AreaData {
   return {
     viewer: { id: "demo", fullName: demoStore.viewerName, role: "admin", avatarUrl: null },
+    // DEMO_EMPTY=1 simula o primeiro acesso (nenhum módulo publicado).
     modules: demoStore.modules
-      .filter((m) => m.published)
+      .filter((m) => m.published && process.env.DEMO_EMPTY !== "1")
       .sort((a, b) => a.position - b.position)
       .map((m) => ({ ...m, lessons: m.lessons.filter((l) => l.published).sort((a, b) => a.position - b.position) })),
     progress: { ...demoState.progress },
@@ -145,5 +148,7 @@ export function getDemoData(): AreaData {
       { id: "u6", fullName: "[Membro]", avatarUrl: null, role: "aluno", online: false, currentModulePosition: 1 },
     ],
     communityUrl: demoStore.communityUrl,
+    welcomeVideoUrl: demoStore.welcomeVideoUrl,
+    supportUrl: demoStore.supportUrl,
   };
 }

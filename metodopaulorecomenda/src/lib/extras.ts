@@ -73,3 +73,18 @@ export function courseCompletion(data: AreaData) {
   const done = lessons.filter((l) => data.progress[l.id]?.completedAt).length;
   return { total: lessons.length, done, complete: lessons.length > 0 && done === lessons.length };
 }
+
+export type Account = { email: string; status: "active" | "canceled" | "refunded" | "expired" | null; source: string | null; startsAt: string | null; expiresAt: string | null };
+
+/** E-mail do login e a matrícula do próprio aluno (RLS: só a dele). */
+export async function loadAccount(): Promise<Account> {
+  if (isDemo) return { email: "voce@exemplo.com", status: "active", source: "manual", startsAt: null, expiresAt: null };
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const email = (data?.claims?.email as string) ?? "";
+  const userId = data?.claims?.sub;
+  const { data: e } = userId
+    ? await supabase.from("enrollments").select("status, source, starts_at, expires_at").eq("user_id", userId).eq("product", "metodo-paulo-recomenda").maybeSingle()
+    : { data: null };
+  return { email, status: (e?.status as Account["status"]) ?? null, source: e?.source ?? null, startsAt: e?.starts_at ?? null, expiresAt: e?.expires_at ?? null };
+}
