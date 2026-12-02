@@ -1,4 +1,4 @@
-export type VideoProvider = "youtube" | "vimeo" | "panda" | "bunny";
+export type VideoProvider = "youtube" | "vimeo" | "panda" | "bunny" | "drive";
 export type Role = "aluno" | "mentor" | "moderador" | "admin";
 
 export interface Lesson {

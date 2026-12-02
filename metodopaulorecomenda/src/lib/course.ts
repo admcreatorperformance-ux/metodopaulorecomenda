@@ -102,9 +102,22 @@ const EMBED_HOSTS = [
  * youtube/vimeo: video_id é o ID do vídeo.
  * bunny: video_id = "<libraryId>/<videoId>".
  * panda: video_id = URL completa de embed do painel da Panda.
+ * drive: video_id = ID do arquivo no Google Drive (ou o link de compartilhamento dele).
  */
+/** Aceita o ID do arquivo ou um link do Drive (…/file/d/<id>/view, ?id=<id>). */
+export function driveFileId(value: string): string | null {
+  const v = value.trim();
+  const m = v.match(/\/file\/d\/([\w-]{10,})/) ?? v.match(/[?&]id=([\w-]{10,})/);
+  if (m) return m[1];
+  return /^[\w-]{10,}$/.test(v) ? v : null;
+}
+
 export function embedUrl(provider: string, videoId: string | null): string | null {
   if (!videoId) return null;
+  if (provider === "drive") {
+    const id = driveFileId(videoId);
+    return id ? `https://drive.google.com/file/d/${id}/preview` : null;
+  }
   if (videoId.startsWith("https://")) {
     try {
       const host = new URL(videoId).hostname;

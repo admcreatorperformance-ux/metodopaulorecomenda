@@ -7,7 +7,7 @@ import { demoStore } from "@/lib/demo-data";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { AdminMember, LiveSession, VideoProvider } from "@/lib/types";
 
-const PROVIDERS: VideoProvider[] = ["youtube", "vimeo", "panda", "bunny"];
+const PROVIDERS: VideoProvider[] = ["youtube", "vimeo", "panda", "bunny", "drive"];
 const PRODUCT = "metodo-paulo-recomenda";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
