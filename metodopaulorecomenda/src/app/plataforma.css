@@ -522,6 +522,9 @@ a.p-pilar:hover { border-color: rgba(10, 10, 10, 0.18); }
 .p-login__visual { border-radius: 20px; overflow: hidden; background: #000; align-self: stretch; max-height: 736px; }
 .p-login__visual img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .p-login > .p-faixa { display: none; }
+@media (max-width: 1279px) {
+  .p-login { grid-template-columns: minmax(360px, 1fr) minmax(0, 1fr); gap: 40px; padding: 48px; }
+}
 
 /* =========================================================================
    Responsivo: abaixo de 1024 a sidebar vira barra inferior
@@ -529,7 +532,8 @@ a.p-pilar:hover { border-color: rgba(10, 10, 10, 0.18); }
 @media (max-width: 1279px) {
   .p-colunas { flex-direction: column; }
   .p-colunas__lateral { width: 100%; }
-  .p-hero__foto { right: -120px; }
+  .p-hero__foto { width: 560px; right: -150px; top: 0; }
+  .p-hero__texto { max-width: 470px; }
   .p-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
