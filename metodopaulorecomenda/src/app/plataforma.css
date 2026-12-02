@@ -711,3 +711,137 @@ a.p-pilar:hover { border-color: rgba(10, 10, 10, 0.18); }
   .p-agenda__topo .p-card__titulo { font-size: 16px; }
 }
 @media (max-width: 1023px) { .p-grupo__titulo { font-size: 18px; } .p-grupo__topo { align-items: flex-start; } }
+
+/* =========================================================================
+   Movimento: entrada, navegação e microinterações
+   ========================================================================= */
+:root {
+  --mov-suave: cubic-bezier(.22, .8, .24, 1);
+  --mov-rapido: 180ms;
+  --mov-medio: 420ms;
+}
+@keyframes p-subir { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes p-surgir { from { opacity: 0; } to { opacity: 1; } }
+@keyframes p-da-esquerda { from { opacity: 0; translate: -18px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes p-de-baixo { from { opacity: 0; translate: 0 100%; } to { opacity: 1; translate: 0 0; } }
+@keyframes p-aproximar { from { opacity: 0; scale: 1.06; } to { opacity: 1; scale: 1; } }
+@keyframes p-foto-entra { from { opacity: 0; translate: 40px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes p-faixa-entra { from { opacity: 0; translate: 60px -40px; } to { opacity: 1; translate: 0 0; } }
+@keyframes p-encher { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes p-brilho { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes p-pulso { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .7); } 60% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); } }
+
+/* Cada página que abre: os blocos sobem em sequência */
+.p-pagina { display: contents; }
+.p-pagina > * { animation: p-subir var(--mov-medio) var(--mov-suave) both; }
+.p-pagina > *:nth-child(2) { animation-delay: 50ms; }
+.p-pagina > *:nth-child(3) { animation-delay: 100ms; }
+.p-pagina > *:nth-child(4) { animation-delay: 150ms; }
+.p-pagina > *:nth-child(5) { animation-delay: 200ms; }
+.p-pagina > *:nth-child(n+6) { animation-delay: 250ms; }
+
+/* Cards em grade entram em cascata */
+.p-grade-pilares > *, .p-grade-aulas > *, .p-grade-grav > *, .p-passos > *, .p-indicadores > *, .p-mod-lista > *, .p-pm-menu > * {
+  animation: p-subir var(--mov-medio) var(--mov-suave) both;
+}
+:is(.p-grade-pilares, .p-grade-aulas, .p-grade-grav, .p-passos, .p-indicadores, .p-mod-lista, .p-pm-menu) > *:nth-child(2) { animation-delay: 60ms; }
+:is(.p-grade-pilares, .p-grade-aulas, .p-grade-grav, .p-passos, .p-indicadores, .p-mod-lista, .p-pm-menu) > *:nth-child(3) { animation-delay: 120ms; }
+:is(.p-grade-pilares, .p-grade-aulas, .p-grade-grav, .p-passos, .p-indicadores, .p-mod-lista, .p-pm-menu) > *:nth-child(4) { animation-delay: 180ms; }
+:is(.p-grade-pilares, .p-grade-aulas, .p-grade-grav, .p-passos, .p-indicadores, .p-mod-lista, .p-pm-menu) > *:nth-child(5) { animation-delay: 240ms; }
+:is(.p-grade-pilares, .p-grade-aulas, .p-grade-grav, .p-passos, .p-indicadores, .p-mod-lista, .p-pm-menu) > *:nth-child(n+6) { animation-delay: 300ms; }
+
+/* Destaques: foto e faixa entram com profundidade */
+.p-hero__foto { animation: p-foto-entra 700ms var(--mov-suave) 120ms both; }
+.p-hero .p-faixa, .p-banner .p-faixa { animation: p-faixa-entra 800ms var(--mov-suave) both; }
+.p-hero__texto > * { animation: p-subir 520ms var(--mov-suave) both; }
+.p-hero__texto > *:nth-child(2) { animation-delay: 80ms; }
+.p-hero__texto > *:nth-child(3) { animation-delay: 140ms; }
+.p-hero__texto > *:nth-child(4) { animation-delay: 200ms; }
+.p-hero__texto > *:nth-child(n+5) { animation-delay: 260ms; }
+
+/* Barras de progresso enchem ao aparecer */
+.p-barra i { transform-origin: left center; animation: p-encher 900ms var(--mov-suave) 250ms both; }
+
+/* Moldura da plataforma: entra uma vez, ao acessar */
+.p-sidebar { animation: p-da-esquerda 520ms var(--mov-suave) both; }
+.p-sidebar .p-nav, .p-sidebar .p-nav-group { animation: p-da-esquerda 420ms var(--mov-suave) both; }
+.p-sidebar > :nth-child(2) .p-nav { animation-delay: 80ms; }
+.p-sidebar > :nth-child(3) .p-nav { animation-delay: 140ms; }
+.p-topbar { animation: p-surgir 500ms ease 100ms both; }
+.p-tabbar { animation: p-de-baixo 480ms var(--mov-suave) both; }
+.p-selo-vivo::before { animation: p-pulso 1.8s ease-out infinite; }
+
+/* Microinterações: resposta imediata ao toque e ao mouse */
+.p-nav, .p-tab, .p-aba, .p-filtro, .p-pm-item, .p-lista-row, .p-hist__item { transition: background-color var(--mov-rapido) ease, color var(--mov-rapido) ease, transform var(--mov-rapido) ease; }
+.p-nav svg, .p-tab svg { transition: transform var(--mov-rapido) var(--mov-suave), color var(--mov-rapido) ease; }
+.p-nav:hover svg { transform: translateX(2px); }
+.p-nav:active, .p-tab:active, .p-pm-item:active, .p-lista-row:active { transform: scale(.97); }
+.p-tab[aria-current="page"] .p-tab__icone { animation: p-subir 300ms var(--mov-suave); }
+
+.p-btn, .p-cta { transition: transform var(--mov-rapido) var(--mov-suave), box-shadow var(--mov-rapido) ease, background-color var(--mov-rapido) ease, opacity var(--mov-rapido) ease; }
+.p-btn:active:not(:disabled), .p-cta:active:not(:disabled) { transform: scale(.97); }
+.p-cta__seta { transition: transform 260ms var(--mov-suave); }
+.p-cta:hover .p-cta__seta, .p-btn:hover .p-cta__seta { transform: translate(2px, -2px) rotate(8deg); }
+
+.p-pilar, .p-aula, .p-grav, .p-passo, .p-indicador, .p-mod-row, .p-proxima { transition: transform 260ms var(--mov-suave), box-shadow 260ms ease, border-color 260ms ease; }
+@media (hover: hover) {
+  a.p-pilar:hover, a.p-aula:hover, a.p-grav:hover, .p-aula:hover, .p-grav:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px rgba(14, 0, 0, .35); }
+  .p-aula__img, .p-grav__img, .p-pilar__capa img { transition: transform 600ms var(--mov-suave); }
+  .p-aula:hover .p-aula__img, .p-grav:hover .p-grav__img, .p-pilar:hover .p-pilar__capa img { transform: scale(1.05); }
+  .p-play, .p-grav__play { transition: transform 260ms var(--mov-suave); }
+  .p-aula:hover .p-play, .p-grav:hover .p-grav__play { transform: scale(1.1); }
+}
+.p-input { transition: border-color var(--mov-rapido) ease, box-shadow var(--mov-rapido) ease; }
+.p-input:focus { box-shadow: 0 0 0 4px rgba(10, 156, 152, .14); }
+
+/* Modal e bottom sheet */
+.p-overlay { animation: p-surgir 220ms ease both; }
+.p-modal { animation: p-subir 300ms var(--mov-suave) both; }
+@media (max-width: 1023px) { .p-modal { animation-name: p-de-baixo; } }
+
+/* Login: entrada em sequência e saída ao entrar */
+.p-login .p-logo, .p-login__campos > * { animation: p-subir 600ms var(--mov-suave) both; }
+.p-login__campos > *:nth-child(1) { animation-delay: 120ms; }
+.p-login__campos > *:nth-child(2) { animation-delay: 200ms; }
+.p-login__campos > *:nth-child(3) { animation-delay: 280ms; }
+.p-login__campos > *:nth-child(4) { animation-delay: 360ms; }
+.p-login__campos > *:nth-child(n+5) { animation-delay: 440ms; }
+.p-login__visual { animation: p-surgir 700ms ease both; }
+.p-login__visual img { animation: p-aproximar 1400ms var(--mov-suave) both; transition: transform 900ms var(--mov-suave), filter 900ms ease; }
+.p-login > .p-faixa { animation: p-faixa-entra 900ms var(--mov-suave) both; }
+.p-login__form { transition: opacity 500ms ease, transform 500ms var(--mov-suave); }
+.p-login:has(.p-login__entrar:disabled) .p-login__form { opacity: .45; transform: translateY(-6px); }
+.p-login:has(.p-login__entrar:disabled) .p-login__visual img { transform: scale(1.04); }
+.p-login__entrar:disabled { opacity: 1; background-image: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .25) 50%, transparent 70%); background-size: 200% 100%; animation: p-brilho 1.1s linear infinite; }
+
+/* Abertura ao acessar a plataforma (uma vez por sessão) */
+.p-intro { position: fixed; inset: 0; z-index: 200; background: #0e0000; display: grid; place-items: center; overflow: hidden; pointer-events: none; animation: p-intro-sai 450ms ease 1050ms both; }
+html[data-intro="0"] .p-intro { display: none; }
+.p-intro .p-faixa { position: absolute; width: 520px; height: 620px; right: -80px; top: -120px; animation: p-faixa-entra 900ms var(--mov-suave) both; }
+.p-intro__logo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.p-intro__logo span { display: block; animation: p-subir 600ms var(--mov-suave) both; }
+.p-intro__top { font-size: 12px; font-weight: 600; letter-spacing: 6px; color: var(--marca-rosa-cta); }
+.p-intro__main { font-size: 34px; font-weight: 600; letter-spacing: 1px; color: #fff; animation-delay: 120ms !important; }
+.p-intro__main b { font-weight: 300; color: var(--ciano-marca); }
+.p-intro__linha { width: 120px; height: 3px; border-radius: 3px; background: var(--grad-sinal); margin-top: 14px; transform-origin: left; animation: p-encher 800ms var(--mov-suave) 250ms both !important; }
+@keyframes p-intro-sai { to { opacity: 0; visibility: hidden; } }
+
+/* Carregando: esqueleto com brilho, no mesmo desenho das telas */
+.p-esq { position: relative; overflow: hidden; border-radius: 16px; background: linear-gradient(100deg, #ece9e6 30%, #f6f4f2 50%, #ece9e6 70%); background-size: 200% 100%; animation: p-brilho 1.3s linear infinite; }
+.p-esq--escuro { background-image: linear-gradient(100deg, #1a0606 30%, #2a0d10 50%, #1a0606 70%); }
+.p-esq-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.p-esq-pagina { display: flex; flex-direction: column; gap: 28px; animation: p-surgir 200ms ease 120ms both; }
+.p-esq-shell { display: flex; gap: 0; min-height: 100vh; padding: 12px; background: var(--base-superficie, #f3f1ee); }
+.p-esq-shell__lado { width: 272px; flex: none; border-radius: 16px; }
+.p-esq-shell__main { flex: 1 1 0; padding: 8px 40px; display: flex; flex-direction: column; gap: 28px; }
+@media (max-width: 1023px) {
+  .p-esq-shell { padding: 0; }
+  .p-esq-shell__lado { display: none; }
+  .p-esq-shell__main { padding: 16px; }
+}
+
+/* Quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .p-intro { display: none; }
+}

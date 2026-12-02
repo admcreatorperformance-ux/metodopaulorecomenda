@@ -6,7 +6,7 @@ import { isDemo } from "@/lib/env";
 import { courseCompletion } from "@/lib/extras";
 import { onboardingSteps } from "@/lib/onboarding";
 import { liveStatus, shortDate } from "@/lib/plataforma";
-import Loading from "./loading";
+import { Abertura, EsqueletoShell } from "@/components/p/carregando";
 
 async function AreaShell({ children }: { children: React.ReactNode }) {
   const data = await loadAreaData();
@@ -50,8 +50,11 @@ async function AreaShell({ children }: { children: React.ReactNode }) {
 
 export default function AreaLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<Loading />}>
-      <AreaShell>{children}</AreaShell>
-    </Suspense>
+    <>
+      <Abertura />
+      <Suspense fallback={<EsqueletoShell />}>
+        <AreaShell>{children}</AreaShell>
+      </Suspense>
+    </>
   );
 }
