@@ -10,6 +10,7 @@ import {
   SettingsIcon, UserIcon, UsersIcon,
 } from "./icons";
 import { ProgressBar } from "./progress-bar";
+import { ThemeToggle } from "./theme-toggle";
 
 type Item = { href: string; label: string; icon: React.ReactNode; external?: boolean; badge?: string };
 
@@ -108,12 +109,13 @@ export function AppShell({ name, initials, avatarUrl, liveNow, demo, isAdmin, co
         </nav>
         <div className="sidebar__card">
           <p className="sidebar__card-title">Seu progresso no método</p>
-          <div className="sidebar__card-row">
-            <ProgressBar percent={coursePercent} label="Progresso no curso" />
-            <b>{coursePercent}%</b>
-          </div>
-          <Link href={coursePercent === 100 ? "/certificado" : "/"} className="sidebar__cta">
-            {coursePercent === 100 ? "Ver meu certificado" : "Continuar de onde parei"}
+          <p className="sidebar__card-num">
+            {coursePercent}
+            <small>%</small>
+          </p>
+          <ProgressBar percent={coursePercent} thick label="Progresso no curso" />
+          <Link href={coursePercent === 100 ? "/certificado" : "/modulos"} className="sidebar__cta">
+            {coursePercent === 100 ? "Ver meu certificado" : "Ver todos os módulos"}
           </Link>
         </div>
         {!demo && (
@@ -143,6 +145,7 @@ export function AppShell({ name, initials, avatarUrl, liveNow, demo, isAdmin, co
             <Link href="/busca" className="icon-btn topbar__search-btn" aria-label="Buscar aulas">
               <SearchIcon />
             </Link>
+            <ThemeToggle />
             <Link href="/ao-vivo" className="icon-btn" aria-label={liveNow ? "Notificações: tem live agora" : "Notificações"}>
               <BellIcon />
               {liveNow && <span className="icon-btn__dot" />}

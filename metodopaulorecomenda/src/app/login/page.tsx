@@ -24,10 +24,10 @@ async function LoginContent({ searchParams }: { searchParams: SP }) {
           Área de membros
           <strong>Método Paulo Recomenda</strong>
         </h1>
-        <p className="auth__lead">Entre com o e-mail que você usou na compra. Vamos te mandar um código de acesso, sem senha.</p>
-        {erro === "link" && <p className="form-msg form-msg--err">Esse link expirou ou já foi usado. Peça um novo código abaixo.</p>}
+        <p className="auth__lead">Entre com o e-mail que você usou na compra e a sua senha.</p>
+        {erro === "link" && <p className="form-msg form-msg--err">Esse link expirou ou já foi usado. Peça um novo em &quot;Primeiro acesso ou esqueci a senha&quot;.</p>}
         <LoginForm next={next} />
-        <p className="auth__help">Não recebeu? Confira o spam e a aba Promoções. Se o e-mail da compra for outro, entre com ele.</p>
+        <p className="auth__help">Use o mesmo e-mail da compra. Se o link não chegar, confira o spam e a aba Promoções.</p>
       </div>
       <div className="auth__visual" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}

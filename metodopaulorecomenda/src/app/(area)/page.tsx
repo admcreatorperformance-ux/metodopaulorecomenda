@@ -5,7 +5,7 @@ import { CommunityPanel } from "@/components/community-panel";
 import { Hero } from "@/components/hero";
 import { ChevronRightIcon } from "@/components/icons";
 import { LessonList } from "@/components/lesson-list";
-import { LivePanel } from "@/components/live-panel";
+import { LiveStrip } from "@/components/live-strip";
 import { PillarCard } from "@/components/pillar-card";
 import { VideoCard } from "@/components/video-card";
 import { continueWatching, currentLesson, formatDate, moduleProgress, pad2, splitLives } from "@/lib/course";
@@ -39,8 +39,28 @@ export default async function InicioPage() {
         />
       )}
 
-      <div className="container body-grid">
+      <div className="container">
+        <LiveStrip live={live} upcoming={upcoming} reminders={data.reminders} />
+      </div>
+
+      <div className="container body-grid body-grid--home">
         <div className="area-main">
+          <section aria-labelledby="pilares-title">
+            <div className="section-head">
+              <h2 id="pilares-title" className="section-title">
+                Os {data.modules.length} pilares da sua <span className="accent-cyan">operação</span>
+              </h2>
+              <Link href="/modulos" className="section-link">
+                Ver todos os módulos <ChevronRightIcon />
+              </Link>
+            </div>
+            <Carousel className="rail rail--pillars" label="Os pilares do método">
+              {data.modules.map((m) => (
+                <PillarCard key={m.id} mod={m} percent={moduleProgress(m, data.progress).percent} active={m.id === currentMod.id} />
+              ))}
+            </Carousel>
+          </section>
+
           {watching.length > 0 && (
             <section aria-labelledby="continue-title">
               <div className="section-head">
@@ -62,6 +82,7 @@ export default async function InicioPage() {
                       meta={`Aula ${pad2(l.position)} · Módulo ${pad2(m.position)}`}
                       title={l.title}
                       thumb={l.thumbnailUrl}
+                      placeholder={`Aula ${pad2(l.position)}`}
                       percent={moduleProgress(m, data.progress).percent}
                     />
                   );
@@ -70,21 +91,6 @@ export default async function InicioPage() {
             </section>
           )}
 
-          <section aria-labelledby="pilares-title">
-            <div className="section-head">
-              <h2 id="pilares-title" className="section-title">
-                Os {data.modules.length} pilares da sua <span className="accent-cyan">operação</span>
-              </h2>
-              <Link href="/modulos" className="section-link">
-                Ver todos os módulos <ChevronRightIcon />
-              </Link>
-            </div>
-            <Carousel className="rail rail--pillars" label="Os pilares do método">
-              {data.modules.map((m) => (
-                <PillarCard key={m.id} mod={m} percent={moduleProgress(m, data.progress).percent} active={m.id === currentMod.id} />
-              ))}
-            </Carousel>
-          </section>
 
           <section aria-labelledby="aulas-title">
             <div className="section-head">
@@ -117,6 +123,7 @@ export default async function InicioPage() {
                     meta={formatDate(r.startsAt)}
                     title={r.title}
                     thumb={r.recordingThumbnailUrl}
+                    placeholder={formatDate(r.startsAt).slice(0, 5)}
                   />
                 ))}
               </Carousel>
@@ -124,9 +131,6 @@ export default async function InicioPage() {
           )}
         </div>
 
-        <div className="area-live">
-          <LivePanel live={live} upcoming={upcoming} reminders={data.reminders} />
-        </div>
         <div className="area-community">
           <CommunityPanel members={data.members} communityUrl={data.communityUrl} />
         </div>
