@@ -102,7 +102,7 @@ export default async function AdminAula({ params, searchParams }: { params: Prom
             <VideoFields providerName="video_provider" idName="video_id" provider={lesson.videoProvider} videoId={lesson.videoId} />
             <div className="field">
               <label htmlFor="thumb">Capa (link da imagem, opcional)</label>
-              <input id="thumb" name="thumbnail_url" type="url" defaultValue={lesson.thumbnailUrl ?? ""} placeholder="https://..." />
+              <input id="thumb" name="thumbnail_url" type="text" inputMode="url" pattern="(https?://|/).+" defaultValue={lesson.thumbnailUrl ?? ""} placeholder="https://... ou /capas/arquivo.webp" />
             </div>
             <div className="field">
               <label htmlFor="desc">Descrição / material de apoio</label>
