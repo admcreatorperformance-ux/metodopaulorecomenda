@@ -86,6 +86,11 @@ export default async function AdminAlunos({ searchParams }: { searchParams: Prom
             <input id="full_name" name="full_name" autoComplete="off" />
           </div>
           <div className="field">
+            <label htmlFor="password">Senha inicial (opcional)</label>
+            <input id="password" name="password" type="text" minLength={8} autoComplete="new-password" />
+            <span className="field-help">Se preencher, a pessoa já entra com e-mail e esta senha (e pode trocar no perfil). Vazio = ela cria a senha em &quot;Primeiro acesso&quot;.</span>
+          </div>
+          <div className="field">
             <label htmlFor="expires_at">Acesso até (opcional)</label>
             <input id="expires_at" name="expires_at" type="date" />
             <span className="field-help">Vazio = acesso sem data para acabar. Se o e-mail já existir, só reativa o acesso.</span>
