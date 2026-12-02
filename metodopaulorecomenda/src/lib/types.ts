@@ -1,4 +1,4 @@
-export type VideoProvider = "youtube" | "vimeo" | "panda" | "bunny";
+export type VideoProvider = "youtube" | "vimeo" | "panda" | "bunny" | "drive";
 export type Role = "aluno" | "mentor" | "moderador" | "admin";
 
 export interface Lesson {
@@ -69,6 +69,8 @@ export interface AreaData {
   reminders: string[];
   members: Member[];
   communityUrl: string | null;
+  welcomeVideoUrl: string | null;
+  supportUrl: string | null;
 }
 
 export interface AdminMember {

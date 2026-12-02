@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./plataforma.css";
 
 // Fontes do layout (OFL), servidas pelo próprio app: sem depender do Google Fonts.
 const poppins = localFont({
@@ -29,12 +30,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050505",
+  themeColor: "#000000",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={`${poppins.variable} ${montserrat.variable}`}>
+    <html lang="pt-BR" data-theme="light" className={`${poppins.variable} ${montserrat.variable}`}>
       <body>{children}</body>
     </html>
   );

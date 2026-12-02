@@ -10,7 +10,7 @@ const safeName = (name: string) =>
   name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9.]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "arquivo";
 
 /** Foto de perfil: envia direto do navegador para a pasta do próprio usuário (regras do Storage garantem isso). */
-export function AvatarUpload({ userId, demo }: { userId: string; demo: boolean }) {
+export function AvatarUpload({ userId, demo, labelClass = "btn-small", icon }: { userId: string; demo: boolean; labelClass?: string; icon?: React.ReactNode }) {
   const router = useRouter();
   const [msg, setMsg] = useState<{ ok?: string; erro?: string }>({});
   const [busy, setBusy] = useState(false);
@@ -42,12 +42,13 @@ export function AvatarUpload({ userId, demo }: { userId: string; demo: boolean }
 
   return (
     <div>
-      <label className="btn-small" style={{ cursor: busy ? "wait" : "pointer" }}>
+      <label className={labelClass} style={{ cursor: busy ? "wait" : "pointer" }}>
+        {icon}
         {busy ? "Enviando..." : "Trocar foto"}
         <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onChange} disabled={busy} hidden />
       </label>
-      {msg.erro && <p className="field-help" role="alert" style={{ color: "#ffb3c2", marginTop: 8 }}>{msg.erro}</p>}
-      {msg.ok && <p className="field-help" role="status" style={{ color: "var(--cyan)", marginTop: 8 }}>{msg.ok}</p>}
+      {msg.erro && <p className="field-help" role="alert" style={{ color: "var(--marca-rosa-cta, #ffb3c2)", marginTop: 8 }}>{msg.erro}</p>}
+      {msg.ok && <p className="field-help" role="status" style={{ color: "var(--acento-ciano-texto, var(--cyan))", marginTop: 8 }}>{msg.ok}</p>}
     </div>
   );
 }

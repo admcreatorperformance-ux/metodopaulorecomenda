@@ -51,7 +51,7 @@ export const loadAreaData = cache(async (): Promise<AreaData> => {
       .select("id, full_name, avatar_url, role, last_seen_at")
       .order("last_seen_at", { ascending: false, nullsFirst: false })
       .limit(30),
-    supabase.from("site_settings").select("key, value").eq("key", "community_url").maybeSingle(),
+    supabase.from("site_settings").select("key, value").in("key", ["community_url", "welcome_video_url", "support_url"]),
   ]);
 
   const firstError = [profileRes, modulesRes, progressRes, livesRes, remindersRes, membersRes].find((r) => r.error)?.error;
@@ -110,6 +110,8 @@ export const loadAreaData = cache(async (): Promise<AreaData> => {
     .sort((a, b) => staffOrder[a.role] - staffOrder[b.role] || Number(b.online) - Number(a.online))
     .slice(0, 6);
 
+  const settings = new Map(((settingsRes.data ?? []) as { key: string; value: string }[]).map((r) => [r.key, r.value]));
+  const setting = (k: string) => settings.get(k) || null;
   const profile = profileRes.data!;
   return {
     viewer: { id: profile.id, fullName: profile.full_name, role: profile.role as Role, avatarUrl: profile.avatar_url ?? null },
@@ -118,6 +120,8 @@ export const loadAreaData = cache(async (): Promise<AreaData> => {
     lives,
     reminders: (remindersRes.data ?? []).map((r) => r.live_id),
     members,
-    communityUrl: settingsRes.data?.value ?? null,
+    communityUrl: setting("community_url"),
+    welcomeVideoUrl: setting("welcome_video_url"),
+    supportUrl: setting("support_url"),
   };
 });

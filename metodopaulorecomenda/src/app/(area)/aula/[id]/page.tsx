@@ -6,6 +6,8 @@ import { Comments, MaterialsList } from "@/components/lesson-extras";
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { Player } from "@/components/player";
 import { findLesson, moduleProgress, pad2 } from "@/lib/course";
+import { lockedModuleIds } from "@/lib/plataforma";
+import { ModuloBloqueado } from "@/components/p/bloqueado";
 import { loadAreaData } from "@/lib/data";
 import { loadLessonExtras } from "@/lib/extras";
 
@@ -15,6 +17,10 @@ export default async function AulaPage({ params, searchParams }: { params: Promi
   const found = findLesson(data, id);
   if (!found) notFound();
   const { mod, lesson, prev, next } = found;
+  if (lockedModuleIds(data).has(mod.id)) {
+    const idx = data.modules.findIndex((m) => m.id === mod.id);
+    return <ModuloBloqueado numero={pad2(mod.position)} anterior={idx > 0 ? pad2(data.modules[idx - 1].position) : null} />;
+  }
   const completed = Boolean(data.progress[lesson.id]?.completedAt);
   const { percent } = moduleProgress(mod, data.progress);
   const { materials, comments } = await loadLessonExtras(lesson.id);

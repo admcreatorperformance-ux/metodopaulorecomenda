@@ -99,3 +99,28 @@ export async function issueCertificate() {
   revalidatePath("/certificado");
   back("/certificado", "ok", "Certificado emitido. Parabéns!");
 }
+
+/* ------------------------------------------------------------------ Senha pelo perfil */
+export type SenhaPerfilState = { ok?: string; error?: string };
+
+/** Troca a senha conferindo a atual antes. */
+export async function changePassword(_prev: SenhaPerfilState, fd: FormData): Promise<SenhaPerfilState> {
+  const atual = String(fd.get("current") ?? "");
+  const nova = String(fd.get("password") ?? "");
+  const confirma = String(fd.get("confirm") ?? "");
+  if (nova.length < 8) return { error: "A nova senha precisa ter pelo menos 8 caracteres." };
+  if (nova !== confirma) return { error: "As duas senhas novas não são iguais." };
+  if (isDemo) return { ok: "Senha atualizada (demonstração)." };
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const email = data?.claims?.email as string | undefined;
+  if (!email) return { error: "Sua sessão expirou. Entre de novo." };
+  const check = await supabase.auth.signInWithPassword({ email, password: atual });
+  if (check.error) return { error: "A senha atual não confere. Se não lembra, use “Primeiro acesso ou esqueci a senha” no login." };
+  const { error } = await supabase.auth.updateUser({ password: nova });
+  if (error) {
+    if (/different from the old/i.test(error.message)) return { error: "Escolha uma senha diferente da atual." };
+    return { error: "Não deu para salvar a senha agora. Tente de novo em instantes." };
+  }
+  return { ok: "Senha atualizada." };
+}

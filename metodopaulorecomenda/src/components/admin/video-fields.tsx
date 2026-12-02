@@ -5,6 +5,7 @@ const OPTIONS: { value: VideoProvider; label: string }[] = [
   { value: "vimeo", label: "Vimeo" },
   { value: "panda", label: "Panda Video" },
   { value: "bunny", label: "Bunny Stream" },
+  { value: "drive", label: "Google Drive" },
 ];
 
 export function VideoFields({
@@ -38,7 +39,7 @@ export function VideoFields({
         <input id={idName} name={idName} defaultValue={videoId ?? ""} placeholder="Ex.: dQw4w9WgXcQ" autoComplete="off" />
         <span className="field-help">
           YouTube e Vimeo: só o código do vídeo (no YouTube, o que vem depois de <code>v=</code>). Bunny: <code>biblioteca/video</code>. Panda: o link
-          completo de incorporação. Deixe vazio se o vídeo ainda não estiver pronto.
+          completo de incorporação. Google Drive: o link de compartilhamento do arquivo (com acesso &quot;qualquer pessoa com o link&quot;). Deixe vazio se o vídeo ainda não estiver pronto.
         </span>
       </div>
     </>
