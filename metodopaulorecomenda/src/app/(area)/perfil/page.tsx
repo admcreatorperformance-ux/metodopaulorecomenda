@@ -1,66 +1,123 @@
 import Link from "next/link";
-import { Flash, type FlashParams } from "@/components/admin/flash";
-import { ProgressBar } from "@/components/progress-bar";
-import { AvatarUpload } from "@/components/upload-fields";
-import { updateProfile } from "@/app/member-actions";
+import { Award, Check, ChevronRight, History, Pencil, Settings, UserRound } from "@/components/p/icons";
+import type { FlashParams } from "@/components/admin/flash";
+import { LogoutItem } from "@/components/p/logout";
+import { PerfilDados } from "@/components/p/perfil-dados";
+import { BannerPagina, Barra } from "@/components/p/ui";
 import { initials } from "@/lib/course";
 import { loadAreaData } from "@/lib/data";
 import { isDemo } from "@/lib/env";
-import { courseCompletion } from "@/lib/extras";
+import { courseCompletion, loadAccount } from "@/lib/extras";
+import { shortDate } from "@/lib/plataforma";
 
 export const metadata = { title: "Meu perfil | Método Paulo Recomenda" };
 
-const roleLabel = { aluno: "Aluno", mentor: "Mentor", moderador: "Moderação", admin: "Administrador" } as const;
+const fullDate = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
 
 export default async function PerfilPage({ searchParams }: { searchParams: FlashParams }) {
-  const [{ ok, erro }, data] = await Promise.all([searchParams, loadAreaData()]);
+  const [{ ok, erro }, data, conta] = await Promise.all([searchParams, loadAreaData(), loadAccount()]);
   const { total, done } = courseCompletion(data);
   const percent = total ? Math.round((done / total) * 100) : 0;
   const v = data.viewer;
+  const acessoTxt = conta.expiresAt ? `Acesso até ${fullDate(conta.expiresAt)}` : "Acesso sem data de término";
+  const aprovado = conta.status === "active";
+  const isAdmin = v.role === "admin";
 
   return (
-    <div className="container page-pad">
-      <h1 className="page-title">Meu <span className="accent-pink">perfil</span></h1>
-      <p className="page-lead">Seu nome aparece nos comentários e no certificado.</p>
-      <div style={{ marginTop: 28 }}><Flash ok={ok} erro={erro} /></div>
-      <div className="admin-grid">
-        <form action={updateProfile} className="admin-card">
-          <h2>Seus dados</h2>
-          <div className="profile-photo">
-            <span className="member__avatar member__avatar--staff profile-photo__img">
-              {v.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={v.avatarUrl} alt="Sua foto" />
-              ) : (
-                initials(v.fullName)
-              )}
-            </span>
-            <AvatarUpload userId={v.id} demo={isDemo} />
-          </div>
-          <div className="field">
-            <label htmlFor="full_name">Nome completo</label>
-            <input id="full_name" name="full_name" defaultValue={v.fullName} required minLength={2} maxLength={80} autoComplete="name" />
-            <span className="field-help">Escreva como quer que apareça no certificado.</span>
-          </div>
-          <button className="btn-save" type="submit">Salvar</button>
-          <p className="meta" style={{ marginTop: 18 }}>
-            <a className="admin-link" href="/definir-senha">Trocar minha senha</a>
-          </p>
-        </form>
-        <div className="admin-card">
-          <h2>Sua jornada</h2>
-          <p className="meta" style={{ marginBottom: 6 }}>{roleLabel[v.role]}</p>
-          <div className="hero__progress-head" style={{ marginTop: 14 }}>
-            <span>{done} de {total} aulas concluídas</span>
+    <>
+      {/* Celular: menu do perfil */}
+      <div className="p-perfil-mob">
+        <div className="p-card p-pm-topo">
+          <span className="p-foto__img">
+            {v.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={v.avatarUrl} alt="" />
+            ) : (
+              initials(v.fullName)
+            )}
+          </span>
+          <span className="p-pm-topo__txt">
+            <b>{v.fullName}</b>
+            <span>{conta.email}</span>
+          </span>
+          <Link href="/perfil/dados" className="p-icone-circ" aria-label="Editar dados"><Pencil /></Link>
+        </div>
+        <div className="p-card p-pm-jornada">
+          <div className="p-pm-jornada__cab">
+            <p className="p-card__titulo">Sua jornada</p>
             <b>{percent}%</b>
           </div>
-          <ProgressBar percent={percent} thick label="Progresso no curso" />
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 20 }}>
-            <Link className="btn-small" href="/historico">Ver histórico</Link>
-            <Link className="btn-small" href="/certificado">Certificado</Link>
+          <Barra percent={percent} label="Progresso no método" />
+          <p className="p-dica">{done} de {total} aulas concluídas</p>
+        </div>
+        <div className="p-card p-pm-menu">
+          <Link href="/historico" className="p-pm-item">
+            <span className="p-pm-item__icone"><History /></span>
+            <span className="p-pm-item__txt">Histórico</span>
+            <ChevronRight />
+          </Link>
+          <Link href="/certificado" className="p-pm-item">
+            <span className="p-pm-item__icone"><Award /></span>
+            <span className="p-pm-item__txt">Certificado</span>
+            <ChevronRight />
+          </Link>
+          <div className="p-pm-item">
+            <span className="p-pm-item__icone"><Check /></span>
+            <span className="p-pm-item__txt">Meu acesso</span>
+            <span className="p-pm-item__extra">{conta.expiresAt ? `até ${shortDate(conta.expiresAt)}/${new Date(conta.expiresAt).getFullYear()}` : aprovado ? "ativo" : ""}</span>
           </div>
+          <Link href="/perfil/dados" className="p-pm-item">
+            <span className="p-pm-item__icone"><UserRound /></span>
+            <span className="p-pm-item__txt">Dados e senha</span>
+            <ChevronRight />
+          </Link>
+          {isAdmin && (
+            <Link href="/admin" className="p-pm-item">
+              <span className="p-pm-item__icone"><Settings /></span>
+              <span className="p-pm-item__txt">Painel admin</span>
+              <span className="p-badge-equipe">EQUIPE</span>
+              <ChevronRight />
+            </Link>
+          )}
+        </div>
+        {!isDemo && (
+          <div className="p-card p-pm-menu">
+            <LogoutItem demo={isDemo} />
+          </div>
+        )}
+      </div>
+
+      {/* Computador */}
+      <div className="p-perfil-desk">
+        <BannerPagina rotulo="CONTA" titulo="Meu" destaque="perfil" descricao="Seu nome aparece nos comentários e no certificado." />
+        <div className="p-colunas">
+          <div className="p-colunas__principal">
+            <PerfilDados viewer={v} email={conta.email} demo={isDemo} ok={ok} erro={erro} />
+          </div>
+          <aside className="p-colunas__lateral">
+            <div className="p-card" style={{ gap: 16 }}>
+              <p className="p-card__titulo">Sua jornada</p>
+              <div className="p-jornada__num"><b>{percent}%</b><span>do método</span></div>
+              <Barra percent={percent} label="Progresso no método" />
+              <p className="p-dica">{done} de {total} aulas concluídas</p>
+              <div>
+                <Link href="/historico" className="p-lista-row"><History /><span className="p-lista-row__txt">Ver histórico</span><ChevronRight className="p-lista-row__chev" /></Link>
+                <Link href="/certificado" className="p-lista-row"><Award /><span className="p-lista-row__txt">Certificado</span><ChevronRight className="p-lista-row__chev" /></Link>
+              </div>
+            </div>
+            <div className="p-card" style={{ gap: 10 }}>
+              <p className="p-card__titulo">Seu acesso</p>
+              <p style={{ fontSize: 14, fontWeight: 500 }}>Método Paulo Recomenda</p>
+              <p className="p-dica">{acessoTxt}</p>
+              {conta.status && (
+                <span className={`p-pill ${aprovado ? "p-pill--ciano" : "p-pill--rosa"}`} style={{ alignSelf: "flex-start" }}>
+                  {aprovado && <Check />} {aprovado ? (conta.source === "greenn" ? "Compra aprovada" : "Acesso liberado") : "Acesso encerrado"}
+                </span>
+              )}
+            </div>
+          </aside>
         </div>
       </div>
-    </div>
+    </>
   );
 }

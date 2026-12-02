@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { fromLocalBR, requireAdmin, slugify } from "@/lib/admin";
+import { fromLocalBR, requireAdmin, SETTING_KEYS, slugify, type SettingKey } from "@/lib/admin";
 import { demoStore } from "@/lib/demo-data";
 import { createServiceClient } from "@/lib/supabase/service";
 import type { AdminMember, LiveSession, VideoProvider } from "@/lib/types";
 
-const PROVIDERS: VideoProvider[] = ["youtube", "vimeo", "panda", "bunny"];
+const PROVIDERS: VideoProvider[] = ["youtube", "vimeo", "panda", "bunny", "drive"];
 const PRODUCT = "metodo-paulo-recomenda";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -255,16 +255,22 @@ export async function setEnrollment(fd: FormData) {
 export async function saveSettings(fd: FormData) {
   const { supabase } = await requireAdmin();
   const path = "/admin/configuracoes";
-  const url = str(fd, "community_url");
-  if (url && !/^https:\/\//.test(url)) back(path, "erro", "O link da comunidade precisa começar com https://");
-  if (!supabase) {
-    demoStore.communityUrl = url || null;
-  } else if (url) {
-    const { error } = await supabase.from("site_settings").upsert({ key: "community_url", value: url, updated_at: new Date().toISOString() });
-    if (error) back(path, "erro", friendly(error.message));
-  } else {
-    const { error } = await supabase.from("site_settings").delete().eq("key", "community_url");
-    if (error) back(path, "erro", friendly(error.message));
+  const labels: Record<SettingKey, string> = { community_url: "da comunidade", welcome_video_url: "do vídeo de boas-vindas", support_url: "do suporte" };
+  for (const key of SETTING_KEYS) {
+    if (!fd.has(key)) continue;
+    const url = str(fd, key);
+    if (url && !/^https:\/\//.test(url)) back(path, "erro", `O link ${labels[key]} precisa começar com https://`);
+    if (!supabase) {
+      if (key === "community_url") demoStore.communityUrl = url || null;
+      if (key === "welcome_video_url") demoStore.welcomeVideoUrl = url || null;
+      if (key === "support_url") demoStore.supportUrl = url || null;
+    } else if (url) {
+      const { error } = await supabase.from("site_settings").upsert({ key, value: url, updated_at: new Date().toISOString() });
+      if (error) back(path, "erro", friendly(error.message));
+    } else {
+      const { error } = await supabase.from("site_settings").delete().eq("key", key);
+      if (error) back(path, "erro", friendly(error.message));
+    }
   }
   refresh();
   back(path, "ok", "Configurações salvas.");
