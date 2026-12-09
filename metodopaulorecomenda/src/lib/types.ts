@@ -20,6 +20,8 @@ export interface Module {
   slug: string;
   title: string;
   description: string;
+  /** Capa do card do módulo (imagem 16:9). Sem capa, o card mostra o número. */
+  coverUrl?: string | null;
   lessons: Lesson[];
   published?: boolean;
 }

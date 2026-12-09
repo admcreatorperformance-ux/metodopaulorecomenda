@@ -41,6 +41,7 @@ export function pilares(data: AreaData) {
     numero: pad2(m.position),
     titulo: m.title,
     descricao: m.description,
+    capa: m.coverUrl ?? null,
     meta: moduleMeta(m),
     percent: moduleProgress(m, data.progress).percent,
     bloqueado: locked.has(m.id),
