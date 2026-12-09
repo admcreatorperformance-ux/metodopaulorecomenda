@@ -35,7 +35,7 @@ export const loadAreaData = cache(async (): Promise<AreaData> => {
     supabase
       .from("modules")
       .select(
-        "id, position, slug, title, description, lessons(id, module_id, position, title, description, video_provider, video_id, duration_seconds, thumbnail_url, published)",
+        "id, position, slug, title, description, cover_url, lessons(id, module_id, position, title, description, video_provider, video_id, duration_seconds, thumbnail_url, published)",
       )
       .eq("published", true)
       .order("position"),
@@ -63,6 +63,7 @@ export const loadAreaData = cache(async (): Promise<AreaData> => {
     slug: m.slug,
     title: m.title,
     description: m.description,
+    coverUrl: m.cover_url ?? null,
     lessons: (m.lessons ?? [])
       .filter((l) => l.published)
       .sort((a, b) => a.position - b.position)

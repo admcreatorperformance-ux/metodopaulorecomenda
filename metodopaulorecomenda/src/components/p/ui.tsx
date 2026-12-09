@@ -56,6 +56,7 @@ export type PilarInfo = {
   numero: string;
   titulo: string;
   descricao: string;
+  capa?: string | null;
   meta: string;
   percent: number;
   bloqueado: boolean;
@@ -65,8 +66,13 @@ export type PilarInfo = {
 export function CardPilar({ p }: { p: PilarInfo }) {
   const inner = (
     <>
-      <div className="p-pilar__capa">
-        <span className="p-pilar__num" aria-hidden="true">{p.numero}</span>
+      <div className={p.capa ? "p-pilar__capa p-pilar__capa--foto" : "p-pilar__capa"}>
+        {p.capa ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="p-pilar__img" src={p.capa} alt="" />
+        ) : (
+          <span className="p-pilar__num" aria-hidden="true">{p.numero}</span>
+        )}
         <Faixa />
         <span className="p-status">
           {p.bloqueado ? <Lock /> : <Check />}
@@ -102,9 +108,16 @@ export function CardPilar({ p }: { p: PilarInfo }) {
 export function LinhaModulo({ p }: { p: PilarInfo }) {
   const inner = (
     <>
-      <div className="p-mod-row__capa" aria-hidden="true">
-        <Faixa />
-        <span>{p.numero}</span>
+      <div className={p.capa ? "p-mod-row__capa p-mod-row__capa--foto" : "p-mod-row__capa"} aria-hidden="true">
+        {p.capa ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="p-mod-row__img" src={p.capa} alt="" />
+        ) : (
+          <>
+            <Faixa />
+            <span>{p.numero}</span>
+          </>
+        )}
       </div>
       <div className="p-mod-row__txt">
         <p className="p-rotulo">MÓDULO {p.numero}</p>
