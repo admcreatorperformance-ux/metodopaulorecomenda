@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { supabaseKey, supabaseUrl } from "../env";
+import { acessoLivre, supabaseKey, supabaseUrl } from "../env";
 
 const PUBLIC_PATHS = ["/login", "/auth", "/verificar"];
 
@@ -28,7 +28,10 @@ export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 
-  if (!user && !isPublic) {
+  // Acesso livre: visitante navega pela área; o admin continua pedindo login.
+  const livre = acessoLivre && !path.startsWith("/admin");
+
+  if (!user && !isPublic && !livre) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
