@@ -138,6 +138,7 @@ type Service = NonNullable<ReturnType<typeof createServiceClient>>;
 
 /** Acesso livre: só conteúdo publicado, sem progresso, lembretes nem lista de membros. */
 async function loadVisitorData(supabase: Service): Promise<AreaData> {
+  await diagnosticoConexao();
   const [modulesRes, livesRes, settingsRes] = await Promise.all([
     supabase
       .from("modules")
@@ -200,4 +201,26 @@ async function loadVisitorData(supabase: Service): Promise<AreaData> {
     welcomeVideoUrl: setting("welcome_video_url"),
     supportUrl: setting("support_url"),
   };
+}
+
+/** Registra no log da Vercel por que o servidor não alcança o Supabase (sem expor chaves). */
+let diagnosticoFeito = false;
+async function diagnosticoConexao() {
+  if (diagnosticoFeito) return;
+  diagnosticoFeito = true;
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\s+/g, "");
+  let host = "(URL inválida)";
+  try {
+    host = new URL(url).host;
+  } catch {
+    console.error(`[diagnostico] NEXT_PUBLIC_SUPABASE_URL inválida: tamanho ${url.length}, começa com "${url.slice(0, 8)}"`);
+    return;
+  }
+  try {
+    const r = await fetch(`https://${host}/auth/v1/health`, { cache: "no-store" });
+    console.error(`[diagnostico] ${host} respondeu ${r.status}`);
+  } catch (e) {
+    const c = (e as { cause?: { code?: string; message?: string } }).cause;
+    console.error(`[diagnostico] ${host} sem conexão: ${c?.code ?? ""} ${c?.message ?? String(e)}`);
+  }
 }
