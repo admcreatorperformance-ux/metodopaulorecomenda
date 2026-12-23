@@ -10,6 +10,7 @@ import { lockedModuleIds } from "@/lib/plataforma";
 import { ModuloBloqueado } from "@/components/p/bloqueado";
 import { loadAreaData } from "@/lib/data";
 import { loadLessonExtras } from "@/lib/extras";
+import { VISITANTE_ID } from "@/lib/types";
 
 export default async function AulaPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
   const [{ id }, { ok, erro }] = await Promise.all([params, searchParams]);
@@ -21,6 +22,7 @@ export default async function AulaPage({ params, searchParams }: { params: Promi
     const idx = data.modules.findIndex((m) => m.id === mod.id);
     return <ModuloBloqueado numero={pad2(mod.position)} anterior={idx > 0 ? pad2(data.modules[idx - 1].position) : null} />;
   }
+  const visitante = data.viewer.id === VISITANTE_ID;
   const completed = Boolean(data.progress[lesson.id]?.completedAt);
   const { percent } = moduleProgress(mod, data.progress);
   const { materials, comments } = await loadLessonExtras(lesson.id);
@@ -45,7 +47,7 @@ export default async function AulaPage({ params, searchParams }: { params: Promi
               </span>
               <h1 style={{ marginTop: 10 }}>{lesson.title}</h1>
             </div>
-            <CompleteButton lessonId={lesson.id} completed={completed} />
+            {!visitante && <CompleteButton lessonId={lesson.id} completed={completed} />}
           </div>
           {lesson.description && <p className="lesson-desc">{lesson.description}</p>}
           <div style={{ marginTop: 20 }}>
@@ -70,7 +72,7 @@ export default async function AulaPage({ params, searchParams }: { params: Promi
               </Link>
             )}
           </div>
-          <Comments lessonId={lesson.id} comments={comments} viewerId={data.viewer.id} viewerRole={data.viewer.role} />
+          {!visitante && <Comments lessonId={lesson.id} comments={comments} viewerId={data.viewer.id} viewerRole={data.viewer.role} />}
         </div>
 
         <aside className="panel side-list" aria-label={`Aulas do módulo ${pad2(mod.position)}`}>
