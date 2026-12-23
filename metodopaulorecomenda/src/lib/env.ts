@@ -1,6 +1,7 @@
-export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-export const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+// As variáveis foram coladas na Vercel com quebras de linha: tira todo espaço antes de usar.
+const limpa = (v: string | undefined) => (v ?? "").replace(/\s+/g, "");
+export const supabaseUrl = limpa(process.env.NEXT_PUBLIC_SUPABASE_URL);
+export const supabaseKey = limpa(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 export const supabaseConfigured = Boolean(supabaseUrl && supabaseKey);
 
