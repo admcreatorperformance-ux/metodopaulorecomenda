@@ -1,5 +1,5 @@
 import { moduleProgress, pad2 } from "./course";
-import type { AreaData, LiveSession, Module, Role } from "./types";
+import { VISITANTE_ID, type AreaData, type LiveSession, type Module, type Role } from "./types";
 
 const TZ = "America/Sao_Paulo";
 
@@ -25,6 +25,8 @@ export function lockedModuleIds(data: AreaData): Set<string> {
   const locked = new Set<string>();
   // Equipe vê tudo liberado (na demonstração, mostra o bloqueio como o aluno vê).
   if (isTeam(data.viewer.role) && data.viewer.id !== "demo") return locked;
+  // Acesso livre: o visitante não tem progresso, então vê todos os módulos abertos.
+  if (data.viewer.id === VISITANTE_ID) return locked;
   for (let i = 1; i < data.modules.length; i++) {
     const prev = data.modules[i - 1];
     const prevDone = locked.has(prev.id) ? false : moduleProgress(prev, data.progress).percent === 100 || prev.lessons.length === 0;

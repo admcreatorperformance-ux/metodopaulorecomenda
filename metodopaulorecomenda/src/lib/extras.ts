@@ -2,6 +2,7 @@ import "server-only";
 import { demoStore } from "./demo-data";
 import { isDemo } from "./env";
 import { createClient } from "./supabase/server";
+import { contentClient, isVisitor } from "./visitante";
 import type { AreaData, Certificate, LessonComment, LessonMaterial, Role } from "./types";
 
 type Row = Record<string, unknown>;
@@ -14,10 +15,14 @@ export async function loadLessonExtras(lessonId: string): Promise<{ materials: L
       comments: demoStore.comments.filter((c) => c.lessonId === lessonId).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     };
   }
-  const supabase = await createClient();
+  // Visitante (acesso livre) vê os materiais, mas não os comentários dos alunos.
+  const visitante = await isVisitor();
+  const supabase = await contentClient();
   const [mat, com] = await Promise.all([
     supabase.from("lesson_materials").select("id, lesson_id, title, kind, url, storage_path, position").eq("lesson_id", lessonId).order("position"),
-    supabase
+    visitante
+      ? Promise.resolve({ data: [] as Row[] })
+      : supabase
       .from("lesson_comments")
       .select("id, lesson_id, user_id, parent_id, body, created_at")
       .eq("lesson_id", lessonId)
