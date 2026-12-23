@@ -5,6 +5,13 @@ export const supabaseKey =
 export const supabaseConfigured = Boolean(supabaseUrl && supabaseKey);
 
 /**
+ * Acesso livre (temporário): com ACESSO_LIVRE=1 na Vercel, quem não está logado entra como
+ * visitante e vê o conteúdo publicado, só para leitura. O painel admin continua exigindo login.
+ * Para fechar de novo: apagar a variável na Vercel e publicar outra vez.
+ */
+export const acessoLivre = process.env.ACESSO_LIVRE === "1";
+
+/**
  * Modo demonstração: só liga quando o Supabase NÃO está configurado e
  * DEMO_MODE=1 ou o deploy é da branch "demo" na Vercel (prévia sem login, dados de exemplo).
  */

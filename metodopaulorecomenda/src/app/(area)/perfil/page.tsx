@@ -1,3 +1,5 @@
+import { VISITANTE_ID } from "@/lib/types";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Award, Check, ChevronRight, History, Pencil, Settings, UserRound } from "@/components/p/icons";
 import type { FlashParams } from "@/components/admin/flash";
@@ -16,6 +18,8 @@ const fullDate = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "
 
 export default async function PerfilPage({ searchParams }: { searchParams: FlashParams }) {
   const [{ ok, erro }, data, conta] = await Promise.all([searchParams, loadAreaData(), loadAccount()]);
+  // Acesso livre: perfil e certificado são de quem está logado.
+  if (data.viewer.id === VISITANTE_ID) redirect("/login?next=/perfil");
   const { total, done } = courseCompletion(data);
   const percent = total ? Math.round((done / total) * 100) : 0;
   const v = data.viewer;

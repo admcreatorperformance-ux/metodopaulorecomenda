@@ -1,3 +1,5 @@
+import { VISITANTE_ID } from "@/lib/types";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft } from "@/components/p/icons";
 import type { FlashParams } from "@/components/admin/flash";
@@ -11,6 +13,8 @@ export const metadata = { title: "Dados e senha | Método Paulo Recomenda" };
 
 export default async function PerfilDadosPage({ searchParams }: { searchParams: FlashParams }) {
   const [{ ok, erro }, data, conta] = await Promise.all([searchParams, loadAreaData(), loadAccount()]);
+  // Acesso livre: perfil e certificado são de quem está logado.
+  if (data.viewer.id === VISITANTE_ID) redirect("/login?next=/perfil/dados");
   return (
     <>
       <Link href="/perfil" className="p-voltar"><span><ChevronLeft /></span> Perfil</Link>
