@@ -1,3 +1,5 @@
+import { VISITANTE_ID } from "@/lib/types";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { ArrowUpRight, Award, Check, ChevronLeft, ChevronRight, Lock } from "@/components/p/icons";
@@ -13,6 +15,8 @@ export const metadata = { title: "Certificado | Método Paulo Recomenda" };
 
 export default async function CertificadoPage({ searchParams }: { searchParams: FlashParams }) {
   const [{ ok, erro }, data, cert, h] = await Promise.all([searchParams, loadAreaData(), loadCertificate(), headers()]);
+  // Acesso livre: perfil e certificado são de quem está logado.
+  if (data.viewer.id === VISITANTE_ID) redirect("/login?next=/certificado");
   const { total, done, complete } = courseCompletion(data);
   const percent = total ? Math.round((done / total) * 100) : 0;
   const verifyUrl = cert ? `https://${h.get("host")}/verificar/${cert.id}` : "";
