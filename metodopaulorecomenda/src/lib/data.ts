@@ -5,6 +5,9 @@ import { connection } from "next/server";
 import { getDemoData } from "./demo-data";
 import { isDemo } from "./env";
 import { createClient } from "./supabase/server";
+import { createServiceClient } from "./supabase/service";
+import { acessoLivre } from "./env";
+import { VISITANTE_ID } from "./types";
 import type { AreaData, LessonProgress, LiveSession, Member, Module, Role } from "./types";
 
 const ONLINE_WINDOW_MS = 5 * 60_000;
@@ -22,7 +25,11 @@ export const loadAreaData = cache(async (): Promise<AreaData> => {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
   const userId = claimsData?.claims?.sub;
-  if (!userId) redirect("/login");
+  if (!userId) {
+    const service = acessoLivre ? createServiceClient() : null;
+    if (!service) redirect("/login");
+    return loadVisitorData(service);
+  }
 
   const { data: hasAccess } = await supabase.rpc("has_active_access");
   if (!hasAccess) redirect("/sem-acesso");
@@ -126,3 +133,71 @@ export const loadAreaData = cache(async (): Promise<AreaData> => {
     supportUrl: setting("support_url"),
   };
 });
+
+type Service = NonNullable<ReturnType<typeof createServiceClient>>;
+
+/** Acesso livre: só conteúdo publicado, sem progresso, lembretes nem lista de membros. */
+async function loadVisitorData(supabase: Service): Promise<AreaData> {
+  const [modulesRes, livesRes, settingsRes] = await Promise.all([
+    supabase
+      .from("modules")
+      .select("id, position, slug, title, description, cover_url, lessons(id, module_id, position, title, description, video_provider, video_id, duration_seconds, thumbnail_url, published)")
+      .eq("published", true)
+      .order("position"),
+    supabase
+      .from("live_sessions")
+      .select("id, title, host_name, starts_at, status, join_url, recording_provider, recording_video_id, recording_thumbnail_url")
+      .eq("published", true)
+      .order("starts_at", { ascending: true }),
+    supabase.from("site_settings").select("key, value").in("key", ["community_url", "welcome_video_url", "support_url"]),
+  ]);
+  if (modulesRes.error) throw new Error(`Falha ao carregar a área: ${modulesRes.error.message}`);
+  type L = { id: string; module_id: string; position: number; title: string; description: string; video_provider: Module["lessons"][number]["videoProvider"]; video_id: string | null; duration_seconds: number | null; thumbnail_url: string | null; published: boolean };
+  const modules: Module[] = (modulesRes.data ?? []).map((m) => ({
+    id: m.id,
+    position: m.position,
+    slug: m.slug,
+    title: m.title,
+    description: m.description,
+    coverUrl: m.cover_url ?? null,
+    lessons: ((m.lessons ?? []) as L[])
+      .filter((l) => l.published)
+      .sort((a, b) => a.position - b.position)
+      .map((l) => ({
+        id: l.id,
+        moduleId: l.module_id,
+        position: l.position,
+        title: l.title,
+        description: l.description,
+        videoProvider: l.video_provider,
+        videoId: l.video_id,
+        durationSeconds: l.duration_seconds,
+        thumbnailUrl: l.thumbnail_url,
+      })),
+  }));
+  const lives: LiveSession[] = (livesRes.data ?? []).map((l) => ({
+    id: l.id,
+    title: l.title,
+    hostName: l.host_name,
+    startsAt: l.starts_at,
+    status: l.status,
+    joinUrl: l.join_url,
+    recordingProvider: l.recording_provider,
+    recordingVideoId: l.recording_video_id,
+    recordingThumbnailUrl: l.recording_thumbnail_url,
+  }));
+  const settings = new Map(((settingsRes.data ?? []) as { key: string; value: string }[]).map((r) => [r.key, r.value]));
+  const setting = (k: string) => settings.get(k) || null;
+  return {
+    // Visitante não é um usuário real: não grava progresso, comentário nem lembrete.
+    viewer: { id: VISITANTE_ID, fullName: "Visitante", role: "aluno", avatarUrl: null },
+    modules,
+    progress: {},
+    lives,
+    reminders: [],
+    members: [],
+    communityUrl: setting("community_url"),
+    welcomeVideoUrl: setting("welcome_video_url"),
+    supportUrl: setting("support_url"),
+  };
+}

@@ -1,6 +1,9 @@
 export type VideoProvider = "youtube" | "vimeo" | "panda" | "bunny" | "drive";
 export type Role = "aluno" | "mentor" | "moderador" | "admin";
 
+/** Id do viewer no acesso livre (ninguém logado). */
+export const VISITANTE_ID = "visitante";
+
 export interface Lesson {
   id: string;
   moduleId: string;
